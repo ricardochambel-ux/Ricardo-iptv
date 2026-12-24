@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ricardo IPTV 3.0</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0b0f17;
+  --panel: rgba(20, 27, 40, 0.85);
+  --panel-solid: #141b28;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-focus: #38bdf8;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #0ea5e9;
+  --accent-hover: #38bdf8;
+  --accent-glow: rgba(14, 165, 233, 0.25);
+  --danger: #ef4444;
+  --fav: #f59e0b;
+  --radius: 14px;
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at top right, #162238 0%, var(--bg) 55%);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+header {
+  padding: 18px 4vw;
+  background: rgba(11, 15, 23, 0.8);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0ea5e9, #6366f1);
+  display: grid; place-items: center;
+  font-size: 22px;
+  box-shadow: 0 8px 20px rgba(14, 165, 233, 0.35);
+}
+h1 { margin: 0; font-size: clamp(20px, 2.5vw, 28px); letter-spacing: -0.02em; }
+.sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* Buttons & Inputs */
+button, .filebtn, select {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+button:hover, .filebtn:hover, select:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+button:focus, .filebtn:focus, .channel:focus, input:focus, select:focus {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+button.primary, .filebtn {
+  background: linear-gradient(135deg, var(--accent), #2563eb);
+  border-color: transparent;
+  box-shadow: 0 4px 14px var(--accent-glow);
+}
+
+button.primary:hover, .filebtn:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+input[type=file] { position: absolute; left: -9999px; }
+
+/* Login Card */
+.login {
+  margin: 22px 4vw 0;
+  padding: 20px 24px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+
+.login-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.login h2 { margin: 0; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.login-body { margin-top: 16px; }
+.login.collapsed .login-body { display: none; }
+
+.fields {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 12px;
+}
+
+.field label {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+
+.field input, .search-box input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(5, 9, 16, 0.7);
+  color: var(--text);
+  font-size: 14px;
+  transition: border-color 0.15s;
+}
+
+.field input:focus, .search-box input:focus { border-color: var(--accent); outline: none; }
+
+.login-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.check-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.status {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.45;
+  border-left: 3px solid var(--accent);
+}
+.status.error { border-left-color: var(--danger); color: #fca5a5; }
+.status.ok { border-left-color: #10b981; color: #a7f3d0; }
+
+/* Main Layout */
+.layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  flex: 1;
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+aside {
+  padding: 20px;
+  background: rgba(11, 15, 23, 0.45);
+  border-right: 1px solid var(--border);
+}
+
+aside h2 {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin: 0 0 12px;
+  text-transform: uppercase;
+}
+
+#cats { display: flex; flex-direction: column; gap: 6px; max-height: 70vh; overflow-y: auto; padding-right: 4px; }
+
+.cat {
+  text-align: left;
+  width: 100%;
+  justify-content: space-between;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 10px 12px;
+  color: #cbd5e1;
+}
+
+.cat:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+.cat.active {
+  background: rgba(14, 165, 233, 0.18);
+  border-color: rgba(14, 165, 233, 0.4);
+  color: #fff;
+}
+
+.cat-count {
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px 7px;
+  border-radius: 99px;
+  color: var(--muted);
+}
+.cat.active .cat-count { background: var(--accent); color: #fff; }
+
+.main { padding: 24px 3vw; }
+
+/* Player */
+.player {
+  display: none;
+  margin-bottom: 24px;
+  background: #000;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.player video {
+  width: 100%;
+  max-height: 60vh;
+  display: block;
+  background: #000;
+}
+
+.player-controls {
+  background: #0f1522;
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.now-playing { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.live-dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--danger);
+  box-shadow: 0 0 10px var(--danger);
+  animation: pulse 1.6s infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+.player-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* Toolbar above grid */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.toolbar h2 { margin: 0; font-size: 20px; }
+.search-box { flex: 1; max-width: 340px; min-width: 200px; }
+
+/* Channel Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.channel {
+  position: relative;
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  color: var(--text);
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.channel:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.5);
+  background: rgba(30, 41, 59, 0.9);
+}
+
+.channel.playing {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 10px 24px rgba(14, 165, 233, 0.2);
+}
+
+.ch-logo {
+  width: 46px; height: 46px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  display: grid; place-items: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--accent-hover);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.ch-logo img { width: 100%; height: 100%; object-fit: contain; background: #0b0f17; padding: 3px; }
+
+.ch-info { min-width: 0; flex: 1; }
+.ch-info strong {
+  display: block;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 3px;
+}
+.ch-info small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fav-btn {
+  position: absolute;
+  top: 8px; right: 8px;
+  background: transparent;
+  border: none;
+  padding: 4px;
+  font-size: 15px;
+  opacity: 0.4;
+  border-radius: 6px;
+}
+.fav-btn:hover { opacity: 1; background: rgba(255, 255, 255, 0.08); }
+.fav-btn.is-fav { opacity: 1; color: var(--fav); }
+
+.empty {
+  grid-column: 1 / -1;
+  padding: 48px 24px;
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius);
+  color: var(--muted);
+  text-align: center;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.notice {
+  margin-top: 24px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+footer {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 18px 4vw;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+@media (max-width: 820px) {
+  .fields { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: 1fr; }
+  aside { border-right: 0; border-bottom: 1px solid var(--border); }
+  #cats { flex-direction: row; flex-wrap: wrap; max-height: none; }
+  .cat { width: auto; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">📺</div>
+    <div>
+      <h1>Ricardo IPTV</h1>
+      <div class="sub">Leitor de televisão moderno • versão 3.0</div>
+    </div>
+  </div>
+  <div class="actions">
+    <label class="filebtn" for="playlist">📂 Carregar M3U</label>
+    <input id="playlist" type="file" accept=".m3u,.m3u8,text/plain">
+    <button id="demo">✨ Ver exemplo</button>
+  </div>
+</header>
+
+<section class="login" id="loginCard">
+  <div class="login-header" id="toggleLogin">
+    <h2>🔌 Ligar através de Xtream Codes</h2>
+    <span style="color:var(--muted);font-size:13px" id="loginToggleTxt">Ocultar ▲</span>
+  </div>
+  <div class="login-body">
+    <div class="fields">
+      <div class="field">
+        <label for="server">Endereço do servidor (URL)</label>
+        <input id="server" type="url" placeholder="http://servidor.exemplo:8080" autocomplete="url">
+      </div>
+      <div class="field">
+        <label for="username">Utilizador</label>
+        <input id="username" type="text" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="password">Palavra-passe</label>
+        <input id="password" type="password" autocomplete="current-password">
+      </div>
+    </div>
+    <div class="login-actions">
+      <button class="primary" id="connect">Ligar e carregar canais</button>
+      <button id="logout">Limpar dados</button>
+      <label class="check-label">
+        <input id="saveCreds" type="checkbox" style="width:auto"> Guardar credenciais neste dispositivo
+      </label>
+    </div>
+    <div class="status" id="status">Introduz os dados fornecidos pelo teu serviço IPTV ou carrega um ficheiro M3U.</div>
+  </div>
+</section>
+
+<div class="layout">
+  <aside>
+    <h2>Categorias</h2>
+    <div id="cats"></div>
+  </aside>
+
+  <main class="main">
+    <section class="player" id="player">
+      <video id="video" controls autoplay playsinline></video>
+      <div class="player-controls">
+        <div class="now-playing">
+          <span class="live-dot"></span>
+          <span id="playing">A reproduzir</span>
+        </div>
+        <div class="player-tools">
+          <label for="engine" style="font-size:12px;color:var(--muted)">Motor:</label>
+          <select id="engine">
+            <option value="auto">Automático</option>
+            <option value="native">HTML5 nativo</option>
+            <option value="hls">HLS.js</option>
+            <option value="mpegts">mpegts.js</option>
+          </select>
+          <button id="tryOther" type="button">↻ Tentar novamente</button>
+          <button id="closePlayer" type="button" title="Fechar leitor (Esc)">✕ Fechar</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <h2 id="heading">Os teus canais</h2>
+      <div class="search-box">
+        <input id="search" type="search" placeholder="🔍 Pesquisar canal ou categoria...">
+      </div>
+    </div>
+
+    <div class="grid" id="channels">
+      <div class="empty">Liga a tua conta Xtream Codes ou carrega uma lista M3U para começar.</div>
+    </div>
+
+    <div class="notice">
+      <b>Nota:</b> esta aplicação é apenas um leitor local. Não fornece canais nem subscrições. O leitor suporta M3U Plus (<code>output=ts</code>) via <code>mpegts.js</code> e HLS via <code>hls.js</code>. Alguns navegadores podem bloquear ligações externas sem HTTPS ou sem cabeçalhos CORS adequados.
+    </div>
+  </main>
+</div>
+
+<footer>
+  Ricardo IPTV 3.0 — As credenciais e favoritos ficam apenas no armazenamento local deste navegador.
+</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const CRED_KEY = 'ricardo_iptv_credentials_v1';
+const FAV_KEY = 'ricardo_iptv_favorites_v1';
+
+let items = [];
+let active = 'Todos';
+let searchQuery = '';
+let currentChannel = null;
+let activeEngine = null;
+let playToken = 0;
+
+let favorites = new Set();
+try {
+  favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]'));
+} catch { favorites = new Set(); }
+
+function saveFavs() {
+  localStorage.setItem(FAV_KEY, JSON.stringify([...favorites]));
+}
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function setStatus(msg, type = '') {
+  const el = $('#status');
+  el.textContent = msg;
+  el.className = 'status' + (type ? ' ' + type : '');
+}
+
+function getInitials(name) {
+  return String(name || 'TV').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'TV';
+}
+
+function parseM3U(text) {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+  const out = [];
+  let meta = null;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (line.startsWith('#EXTINF')) {
+      const name = line.split(',').slice(1).join(',').trim() || 'Canal sem nome';
+      const group = (line.match(/group-title="([^"]*)"/i) || [])[1] || 'Outros';
+      const logo = (line.match(/tvg-logo="([^"]*)"/i) || [])[1] || '';
+      meta = { name, group, logo };
+    } else if (line && !line.startsWith('#') && meta) {
+      out.push({ ...meta, url: line, urls: [line] });
+      meta = null;
+    }
+  }
+  return out;
+}
+
+function renderCategories() {
+  const counts = new Map();
+  for (const x of items) {
+    const g = x.group || 'Outros';
+    counts.set(g, (counts.get(g) || 0) + 1);
+  }
+  const favCount = items.filter(x => favorites.has(x.name)).length;
+  const cats = [
+    { key: 'Todos', label: 'Todos os canais', count: items.length },
+    { key: 'Favoritos', label: '⭐ Favoritos', count: favCount },
+    ...[...counts.keys()].sort((a, b) => a.localeCompare(b, 'pt')).map(g => ({
+      key: g, label: g, count: counts.get(g)
+    }))
+  ];
+
+  $('#cats').innerHTML = cats.map(c =>
+    `<button class="cat ${c.key === active ? 'active' : ''}" data-cat="${escapeHtml(c.key)}">
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(c.label)}</span>
+      <span class="cat-count">${c.count}</span>
+    </button>`
+  ).join('');
+
+  document.querySelectorAll('.cat').forEach(b => {
+    b.onclick = () => {
+      active = b.dataset.cat;
+      render();
+    };
+  });
+}
+
+function render() {
+  renderCategories();
+
+  const q = searchQuery.trim().toLowerCase();
+  let shown = items.filter(x => {
+    if (active === 'Favoritos' && !favorites.has(x.name)) return false;
+    if (active !== 'Todos' && active !== 'Favoritos' && (x.group || 'Outros') !== active) return false;
+    if (q) {
+      return x.name.toLowerCase().includes(q) || (x.group || '').toLowerCase().includes(q);
+    }
+    return true;
+  });
+
+  $('#heading').textContent = active === 'Todos'
+    ? `Os teus canais (${shown.length})`
+    : `${active} (${shown.length})`;
+
+  if (!shown.length) {
+    $('#channels').innerHTML = `<div class="empty">${
+      items.length ? 'Nenhum canal encontrado com este filtro.' : 'Liga a tua conta Xtream Codes ou carrega uma lista M3U para começar.'
+    }</div>`;
+    return;
+  }
+
+  $('#channels').innerHTML = shown.map(x => {
+    const idx = items.indexOf(x);
+    const isFav = favorites.has(x.name);
+    const isPlaying = currentChannel && currentChannel.url === x.url;
+    const logoHtml = x.logo
+      ? `<img src="${escapeHtml(x.logo)}" alt="" loading="lazy" onerror="this.remove()">`
+      : escapeHtml(getInitials(x.name));
+
+    return `<div class="channel ${isPlaying ? 'playing' : ''}" tabindex="0" role="button" data-index="${idx}">
+      <div class="ch-logo">${logoHtml}</div>
+      <div class="ch-info">
+        <strong title="${escapeHtml(x.name)}">${escapeHtml(x.name)}</strong>
+        <small>${escapeHtml(x.group || 'Outros')}</small>
+      </div>
+      <button class="fav-btn ${isFav ? 'is-fav' : ''}" type="button" data-fav="${idx}" title="${isFav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}">${isFav ? '★' : '☆'}</button>
+    </div>`;
+  }).join('');
+
+  document.querySelectorAll('.channel').forEach(card => {
+    card.onclick = e => {
+      if (e.target.closest('.fav-btn')) return;
+      play(items[+card.dataset.index]);
+    };
+    card.onkeydown = e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        play(items[+card.dataset.index]);
+      }
+    };
+  });
+
+  document.querySelectorAll('.fav-btn').forEach(btn => {
+    btn.onclick = e => {
+      e.stopPropagation();
+      const ch = items[+btn.dataset.fav];
+      if (!ch) return;
+      if (favorites.has(ch.name)) favorites.delete(ch.name);
+      else favorites.add(ch.name);
+      saveFavs();
+      render();
+    };
+  });
+}
+
+/* Streaming Engines */
+function streamUrls(x) { return x.urls || [x.url]; }
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const old = [...document.scripts].find(s => s.src === src);
+    if (old) {
+      if (old.dataset.failed === '1') return reject(new Error('Não foi possível carregar o motor'));
+      if (old.dataset.loaded === '1' || old.readyState === 'complete') return resolve();
+      old.addEventListener('load', resolve, { once: true });
+      old.addEventListener('error', () => reject(new Error('Não foi possível carregar o motor')), { once: true });
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = () => { s.dataset.loaded = '1'; resolve(); };
+    s.onerror = () => { s.dataset.failed = '1'; reject(new Error('Não foi possível carregar o motor')); };
+    document.head.appendChild(s);
+  });
+}
+
+async function stopEngine() {
+  const v = $('#video');
+  try {
+    if (activeEngine?.destroy) activeEngine.destroy();
+  } catch {}
+  activeEngine = null;
+  v.pause();
+  v.removeAttribute('src');
+  v.load();
+}
+
+function closePlayer() {
+  playToken++;
+  stopEngine();
+  currentChannel = null;
+  $('#player').style.display = 'none';
+  render();
+}
+
+function assertCurrent(token) {
+  if (token !== playToken) throw new Error('Reprodução substituída por um novo pedido.');
+}
+
+async function startNative(url, token) {
+  const v = $('#video');
+  v.src = url;
+  v.load();
+  assertCurrent(token);
+  await v.play();
+  assertCurrent(token);
+  activeEngine = { kind: 'HTML5 nativo' };
+}
+
+async function startHls(url, token) {
+  await loadScript('https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js');
+  assertCurrent(token);
+  if (!window.Hls || !Hls.isSupported()) throw new Error('HLS.js não é suportado neste navegador');
+  const h = new Hls({ enableWorker: true, manifestLoadingTimeOut: 15000, levelLoadingTimeOut: 15000 });
+  activeEngine = h;
+  h.attachMedia($('#video'));
+  await new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = (fn, val) => { if (settled) return; settled = true; clearTimeout(timer); fn(val); };
+    const timer = setTimeout(() => finish(reject, new Error('Tempo esgotado ao carregar a lista HLS')), 20000);
+    h.on(Hls.Events.MEDIA_ATTACHED, () => {
+      if (token !== playToken) return finish(reject, new Error('Pedido substituído'));
+      h.loadSource(url);
+    });
+    h.on(Hls.Events.MANIFEST_PARSED, () => finish(resolve));
+    h.on(Hls.Events.ERROR, (e, d) => {
+      if (d.fatal) finish(reject, new Error('Falha HLS: ' + d.type + (d.details ? ` (${d.details})` : '')));
+    });
+  });
+  assertCurrent(token);
+  await $('#video').play();
+  assertCurrent(token);
+}
+
+async function startMpegts(url, token) {
+  await loadScript('https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js');
+  assertCurrent(token);
+  if (!window.mpegts || !mpegts.isSupported()) throw new Error('mpegts.js não é suportado neste navegador');
+  const player = mpegts.createPlayer({ type: 'mpegts', isLive: true, url, enableStashBuffer: true });
+  activeEngine = player;
+  player.attachMediaElement($('#video'));
+
+  await new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = (fn, val) => { if (settled) return; settled = true; clearTimeout(timer); fn(val); };
+    const timer = setTimeout(() => finish(reject, new Error('Tempo esgotado ao abrir stream MPEG-TS')), 18000);
+
+    player.on(mpegts.Events.ERROR, (type, detail) => {
+      finish(reject, new Error(`Falha MPEG-TS: ${type} (${detail})`));
+    });
+
+    try {
+      player.load();
+      const p = player.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => finish(resolve)).catch(err => finish(reject, err));
+      } else {
+        setTimeout(() => finish(resolve), 800);
+      }
+    } catch (err) {
+      finish(reject, err);
+    }
+  });
+  assertCurrent(token);
+}
+
+async function playWithEngine(url, choice, token) {
+  await stopEngine();
+  assertCurrent(token);
+  if (choice === 'native') return startNative(url, token);
+  if (choice === 'hls') return startHls(url, token);
+  if (choice === 'mpegts') return startMpegts(url, token);
+
+  const errors = [];
+  if (/\.m3u8?([?#]|$)/i.test(url)) {
+    try { return await startHls(url, token); } catch (e) { assertCurrent(token); errors.push('HLS: ' + e.message); }
+  }
+  try { return await startNative(url, token); } catch (e) { assertCurrent(token); errors.push('HTML5: ' + e.message); }
+  if (/\.ts([?#]|$)/i.test(url) || /output=ts/i.test(url) || choice === 'auto') {
+    try { return await startMpegts(url, token); } catch (e) { assertCurrent(token); errors.push('MPEG-TS: ' + e.message); }
+  }
+  throw new Error(errors.join(' | ') || 'Nenhum motor conseguiu iniciar a transmissão');
+}
+
+async function loadAttempt(token) {
+  const urls = streamUrls(currentChannel);
+  const choice = $('#engine').value;
+  const errors = [];
+  for (let i = 0; i < urls.length; i++) {
+    assertCurrent(token);
+    $('#playing').textContent = `A testar endereço ${i + 1} de ${urls.length}…`;
+    try {
+      await playWithEngine(urls[i], choice, token);
+      assertCurrent(token);
+      const engName = activeEngine?.kind || activeEngine?.constructor?.name || choice;
+      $('#playing').textContent = `${currentChannel.name} • ${engName}`;
+      return;
+    } catch (err) {
+      assertCurrent(token);
+      errors.push(`Endereço ${i + 1}: ${err.message}`);
+    }
+  }
+  $('#playing').textContent = 'Não foi possível reproduzir. ' + errors.join(' | ');
+}
+
+function play(x) {
+  currentChannel = x;
+  const token = ++playToken;
+  $('#player').style.display = 'block';
+  $('#player').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  $('#playing').textContent = `A preparar ${x.name}…`;
+  render();
+  loadAttempt(token).catch(err => {
+    if (token === playToken) $('#playing').textContent = 'Falha: ' + err.message;
+  });
+}
+
+/* Events */
+$('#video').addEventListener('error', () => {
+  if (currentChannel && !activeEngine) {
+    $('#playing').textContent = 'Erro ao descodificar o vídeo. Tenta mudar de motor.';
+  }
+});
+$('#tryOther').onclick = () => { if (currentChannel) play(currentChannel); };
+$('#engine').onchange = () => { if (currentChannel) play(currentChannel); };
+$('#closePlayer').onclick = closePlayer;
+$('#search').oninput = e => { searchQuery = e.target.value; render(); };
+
+$('#toggleLogin').onclick = () => {
+  const card = $('#loginCard');
+  card.classList.toggle('collapsed');
+  $('#loginToggleTxt').textContent = card.classList.contains('collapsed') ? 'Mostrar ▼' : 'Ocultar ▲';
+};
+
+/* Credentials */
+function restoreCreds() {
+  try {
+    const raw = localStorage.getItem(CRED_KEY);
+    if (!raw) return;
+    const c = JSON.parse(raw);
+    $('#server').value = c.server || '';
+    $('#username').value = c.username || '';
+    $('#password').value = c.password || '';
+    $('#saveCreds').checked = true;
+    setStatus('Credenciais recuperadas neste dispositivo. Carrega em "Ligar e carregar canais".');
+  } catch { localStorage.removeItem(CRED_KEY); }
+}
+
+function saveCreds() {
+  if ($('#saveCreds').checked) {
+    localStorage.setItem(CRED_KEY, JSON.stringify({
+      server: $('#server').value,
+      username: $('#username').value,
+      password: $('#password').value
+    }));
+  } else {
+    localStorage.removeItem(CRED_KEY);
+  }
+}
+
+function cleanServer(s) { return s.trim().replace(/\/+$/, ''); }
+
+$('#connect').onclick = async () => {
+  let server = cleanServer($('#server').value);
+  const user = $('#username').value.trim();
+  const pass = $('#password').value;
+  if (!server || !user || !pass) {
+    setStatus('Preenche os três campos para continuar.', 'error');
+    return;
+  }
+  if (!/^https?:\/\//i.test(server)) {
+    server = 'http://' + server;
+    $('#server').value = server;
+  }
+
+  setStatus('A contactar o servidor e a pedir a lista de canais…');
+  $('#connect').disabled = true;
+
+  try {
+    const api = `${server}/player_api.php?username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}`;
+    const r = await fetch(api, { method: 'GET' });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const account = await r.json();
+    if (account.user_info && String(account.user_info.auth) === '0') {
+      throw new Error('Dados de acesso recusados. Confirma utilizador e palavra-passe.');
+    }
+
+    const [cr, sr] = await Promise.all([
+      fetch(api + '&action=get_live_categories'),
+      fetch(api + '&action=get_live_streams')
+    ]);
+    if (!cr.ok) throw new Error('Não foi possível obter as categorias.');
+    if (!sr.ok) throw new Error('Não foi possível obter os canais.');
+
+    const categories = await cr.json();
+    const streams = await sr.json();
+    if (!Array.isArray(streams) || !streams.length) {
+      throw new Error('A conta respondeu, mas não devolveu canais de televisão.');
+    }
+
+    const map = new Map((Array.isArray(categories) ? categories : []).map(c => [String(c.category_id), c.category_name]));
+
+    // Consulta M3U Plus com regex CORRIGIDA
+    const m3uById = new Map();
+    let m3uStatus = '';
+    try {
+      const m3uUrl = `${server}/get.php?username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}&type=m3u_plus&output=ts`;
+      const mr = await fetch(m3uUrl);
+      if (!mr.ok) throw new Error('HTTP ' + mr.status);
+      const m3uItems = parseM3U(await mr.text());
+      for (const mi of m3uItems) {
+        const match = mi.url.match(/\/(\d+)(?:\.[^/?#]+)?(?:[?#]|$)/);
+        if (match) m3uById.set(match[1], mi.url);
+      }
+      if (!m3uItems.length) throw new Error('lista vazia');
+      m3uStatus = ` M3U Plus carregada (${m3uItems.length} entradas).`;
+    } catch (m3uErr) {
+      m3uStatus = ` M3U Plus indisponível (${m3uErr.message}); a usar endereços Xtream.`;
+    }
+
+    items = streams.map(s => {
+      const id = String(s.stream_id);
+      const exact = m3uById.get(id);
+      const ext = s.container_extension || 'ts';
+      const base = `${server}/live/${encodeURIComponent(user)}/${encodeURIComponent(pass)}/${encodeURIComponent(id)}`;
+      const alternatives = [exact, `${base}.${ext}`, `${base}.ts`, `${base}.m3u8`].filter(Boolean);
+      return {
+        name: s.name || 'Canal',
+        group: map.get(String(s.category_id)) || 'Outros',
+        logo: s.stream_icon || '',
+        url: exact || `${base}.${ext}`,
+        urls: [...new Set(alternatives)]
+      };
+    });
+
+    active = 'Todos';
+    searchQuery = '';
+    $('#search').value = '';
+    render();
+    saveCreds();
+    setStatus(`Ligação concluída: ${items.length} canais carregados.${m3uStatus}`, 'ok');
+  } catch (err) {
+    setStatus(`Não foi possível ligar: ${err.message}. Se indicar "Failed to fetch" ou CORS, o navegador bloqueou o pedido direto ao servidor.`, 'error');
+  } finally {
+    $('#connect').disabled = false;
+  }
+};
+
+$('#logout').onclick = () => {
+  localStorage.removeItem(CRED_KEY);
+  $('#saveCreds').checked = false;
+  $('#server').value = '';
+  $('#username').value = '';
+  $('#password').value = '';
+  items = [];
+  active = 'Todos';
+  searchQuery = '';
+  $('#search').value = '';
+  closePlayer();
+  setStatus('Os dados e credenciais foram limpos.');
+};
+
+$('#playlist').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    items = parseM3U(await f.text());
+    active = 'Todos';
+    searchQuery = '';
+    $('#search').value = '';
+    render();
+    setStatus(`Lista carregada com sucesso: ${items.length} canais.`, 'ok');
+  } catch {
+    setStatus('Não foi possível ler este ficheiro M3U.', 'error');
+  }
+  e.target.value = '';
+});
+
+$('#demo').onclick = () => {
+  items = [
+    { name: 'Big Buck Bunny (Demo HLS)', group: 'Demonstração', logo: '', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', urls: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] }
+  ];
+  active = 'Todos';
+  render();
+  setStatus('Canal de demonstração carregado. Clica nele para testar o leitor.', 'ok');
+};
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#player').style.display === 'block') {
+    closePlayer();
+  }
+});
+
+restoreCreds();
+render();
+</script>
+</body>
+</html>
